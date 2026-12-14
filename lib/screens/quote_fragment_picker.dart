@@ -260,7 +260,7 @@ class _QuoteFragmentPickerScreenState extends State<QuoteFragmentPickerScreen> {
   }
 
   void _applyDragHandle(Offset globalPosition) {
-    var isStart = _draggingStartHandle;
+    final isStart = _draggingStartHandle;
     if (isStart == null) return;
     final box = _canvasKey.currentContext?.findRenderObject() as RenderBox?;
     if (box == null) return;
@@ -269,37 +269,9 @@ class _QuoteFragmentPickerScreenState extends State<QuoteFragmentPickerScreen> {
     if (hit == null) return;
 
     final sel = _activeSpan;
-    var snapped = snapWordOffset(hit.blockText, hit.offset, isStart: isStart);
-    var nextStartB = isStart ? hit.blockIndex : sel.startBlock;
-    var nextStartO = isStart ? snapped : sel.startOffset;
-    var nextEndB = isStart ? sel.endBlock : hit.blockIndex;
-    var nextEndO = isStart ? sel.endOffset : snapped;
-
-    if (isStart && (nextStartB > sel.endBlock || (nextStartB == sel.endBlock && nextStartO >= sel.endOffset))) {
-      isStart = false;
-      snapped = snapWordOffset(hit.blockText, hit.offset, isStart: false);
-      nextStartB = sel.endBlock;
-      nextStartO = sel.endOffset;
-      nextEndB = hit.blockIndex;
-      nextEndO = snapped;
-    } else if (!isStart &&
-        (nextEndB < sel.startBlock || (nextEndB == sel.startBlock && nextEndO <= sel.startOffset))) {
-      isStart = true;
-      snapped = snapWordOffset(hit.blockText, hit.offset, isStart: true);
-      nextStartB = hit.blockIndex;
-      nextStartO = snapped;
-      nextEndB = sel.startBlock;
-      nextEndO = sel.startOffset;
-    }
-
-    final candidate = QuoteSpan(
-      startBlock: nextStartB,
-      startOffset: nextStartO,
-      endBlock: nextEndB,
-      endOffset: nextEndO,
-    );
+    final drag = dragQuoteHandle(sel, hit.blockText, hit.blockIndex, hit.offset, isStart: isStart);
     final activeTranslations = _activeUsesTranslation ? widget.translatedBlocks : const <int, Block>{};
-    final extracted = extractQuoteText(widget.book, candidate, translatedBlocks: activeTranslations);
+    final extracted = extractQuoteText(widget.book, drag.span, translatedBlocks: activeTranslations);
     if (extracted.displayText.isEmpty) return;
     if (extracted.clampedSpan != sel) {
       unawaited(HapticFeedback.selectionClick());
@@ -307,7 +279,7 @@ class _QuoteFragmentPickerScreenState extends State<QuoteFragmentPickerScreen> {
     final word = wordRangeAt(hit.blockText, hit.offset);
     final label = hit.blockText.substring(word.start, word.end).trim();
     setState(() {
-      _draggingStartHandle = isStart;
+      _draggingStartHandle = drag.isStart;
       _setActiveSpan(extracted.clampedSpan);
       _dragLoupe = label.isEmpty ? null : (word: label, pos: localInCanvas);
     });

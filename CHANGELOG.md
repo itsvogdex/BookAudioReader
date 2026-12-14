@@ -5,7 +5,9 @@ history.
 
 ## Unreleased
 
-Nothing yet.
+### Fixed
+
+- Dragging the end of a quote to a period now includes it without selecting the next word, even at a line break.
 
 ## 0.2.0 — 2026-12-10
 
