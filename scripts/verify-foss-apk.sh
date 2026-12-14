@@ -22,7 +22,7 @@ check_badging() {
 check_dex() {
   awk '
     /Class descriptor[[:space:]]*:/ { classes++ }
-    /Lcom\/(google\/firebase|revenuecat|android\/billingclient|google\/android\/play\/core\/integrity|google\/android\/gms\/(analytics|measurement))\// {
+    /Lcom\/(google\/firebase|revenuecat|android\/billingclient|google\/android\/play\/core\/integrity|google\/android\/gms\/(analytics|measurement|ads))\// {
       if (!forbidden) print "Forbidden SDK descriptor: " $0
       forbidden = 1
     }
@@ -33,20 +33,32 @@ check_dex() {
   '
 }
 
+expect_status() {
+  local expected=$1 check=$2 input=$3 status=0
+  "$check" <<< "$input" >/dev/null || status=$?
+  if [[ $status != "$expected" ]]; then
+    echo "$check returned $status, expected $expected for: $input" >&2
+    exit 1
+  fi
+}
+
 self_test() {
-  local clean="package: name='$app_id'"$'\n'"uses-permission: name='android.permission.INTERNET'"
-  local permission sdk status
+  local internet="uses-permission: name='android.permission.INTERNET'"
+  local clean="package: name='$app_id'"$'\n'"$internet"
+  local permission sdk
   check_badging <<< "$clean"
   check_dex <<< "  Class descriptor  : 'Lorg/example/App;'"
-  for permission in com.android.vending.BILLING com.google.android.gms.permission.AD_ID; do
-    status=0
-    check_badging <<< "$clean"$'\n'"uses-permission: name='$permission'" >/dev/null || status=$?
-    [[ $status == 1 ]] || { echo "Failed to detect $permission" >&2; exit 1; }
+  expect_status 2 check_badging "package: name='com.example.other'"$'\n'"$internet"
+  expect_status 2 check_badging "package: name='$app_id.fake'"$'\n'"$internet"
+  expect_status 2 check_badging "package: name='$app_id'"
+  expect_status 2 check_dex ""
+  for permission in com.android.vending.BILLING com.google.android.gms.permission.AD_ID \
+      android.permission.ACCESS_ADSERVICES_TOPICS; do
+    expect_status 1 check_badging "$clean"$'\n'"uses-permission: name='$permission'"
   done
-  for sdk in google/firebase revenuecat android/billingclient google/android/play/core/integrity; do
-    status=0
-    check_dex <<< "  Class descriptor  : 'Lcom/$sdk/Example;'" >/dev/null || status=$?
-    [[ $status == 1 ]] || { echo "Failed to detect $sdk" >&2; exit 1; }
+  for sdk in google/firebase revenuecat android/billingclient google/android/play/core/integrity \
+      google/android/gms/ads google/android/gms/analytics google/android/gms/measurement; do
+    expect_status 1 check_dex "  Class descriptor  : 'Lcom/$sdk/Example;'"
   done
   echo "APK scanner self-test passed."
 }
