@@ -162,6 +162,9 @@ jobs:
           fi
           echo "Signing certificate matches: ${actual[0]}"
 
+      - name: Verify the release APK
+        run: bash scripts/verify-foss-apk.sh build/app/outputs/flutter-apk/app-real-release.apk
+
       # NOTICES.txt is the notices file the Flutter tool bundled into the APK (the app, the fonts, the demo texts, every
       # pub package and the engine), extracted from the very APK that is published, so the attached file is the
       # complete list actually shipped. It is listed in SHA256SUMS like the APK.
