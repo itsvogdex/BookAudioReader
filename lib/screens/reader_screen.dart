@@ -1206,7 +1206,7 @@ class ReaderScreenState extends State<ReaderScreen> {
 
   void _dragQuoteHandle(Offset globalPosition) {
     final sel = _quoteSelection;
-    var isStart = _draggingStartHandle;
+    final isStart = _draggingStartHandle;
     if (sel == null || isStart == null) return;
     final box = _readerStackKey.currentContext?.findRenderObject() as RenderBox?;
     final localInStack = box != null ? box.globalToLocal(globalPosition) : globalPosition;
@@ -1227,40 +1227,21 @@ class ReaderScreenState extends State<ReaderScreen> {
     final hitBlockText = sel.secondary
         ? book.blocks[hit.block].text
         : (activeTranslations[hit.block] ?? book.blocks[hit.block]).text;
-    var snapped = snapWordOffset(hitBlockText, hit.offset, isStart: isStart);
-
-    // Cross-over handling: if dragged past the opposite handle, seamlessly swap roles under the same pointer.
-    var nextStartB = isStart ? hit.block : sel.startBlock;
-    var nextStartO = isStart ? snapped : sel.startOffset;
-    var nextEndB = isStart ? sel.endBlock : hit.block;
-    var nextEndO = isStart ? sel.endOffset : snapped;
-
-    if (isStart && (nextStartB > sel.endBlock || (nextStartB == sel.endBlock && nextStartO >= sel.endOffset))) {
-      isStart = false;
-      snapped = snapWordOffset(hitBlockText, hit.offset, isStart: false);
-      nextStartB = sel.endBlock;
-      nextStartO = sel.endOffset;
-      nextEndB = hit.block;
-      nextEndO = snapped;
-    } else if (!isStart &&
-        (nextEndB < sel.startBlock || (nextEndB == sel.startBlock && nextEndO <= sel.startOffset))) {
-      isStart = true;
-      snapped = snapWordOffset(hitBlockText, hit.offset, isStart: true);
-      nextStartB = hit.block;
-      nextStartO = snapped;
-      nextEndB = sel.startBlock;
-      nextEndO = sel.startOffset;
-    }
-
-    final candidate = QuoteSpan(
-      startBlock: nextStartB,
-      startOffset: nextStartO,
-      endBlock: nextEndB,
-      endOffset: nextEndO,
+    final drag = dragQuoteHandle(
+      QuoteSpan(
+        startBlock: sel.startBlock,
+        startOffset: sel.startOffset,
+        endBlock: sel.endBlock,
+        endOffset: sel.endOffset,
+      ),
+      hitBlockText,
+      hit.block,
+      hit.offset,
+      isStart: isStart,
     );
     final extracted = extractQuoteText(
       book,
-      candidate,
+      drag.span,
       translatedBlocks: sel.secondary ? const {} : activeTranslations,
     );
     if (extracted.displayText.isEmpty) return;
@@ -1278,7 +1259,7 @@ class ReaderScreenState extends State<ReaderScreen> {
     final wordBounds = wordRangeAt(hitBlockText, hit.offset);
     final word = hitBlockText.substring(wordBounds.start, wordBounds.end).trim();
     setState(() {
-      _draggingStartHandle = isStart;
+      _draggingStartHandle = drag.isStart;
       _selectedBlock = c.startBlock;
       _selectedAt = ReadingPosition(c.startBlock, c.startOffset);
       _quoteSelection = nextSelection;

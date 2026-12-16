@@ -183,11 +183,16 @@ ExtractedQuote extractQuoteText(
   );
 }
 
+const _closers = r"""」』）】〉》〕〗〛"'”’»\)\]""";
+const _unspacedMarks = '。！？｡؟।॥։';
+const _spacedMarks = '.!?…';
+const _marks = '$_unspacedMarks$_spacedMarks';
+final _quoteEnding = RegExp('[$_closers]*[$_marks][$_marks$_closers]*' r'(?=\s|$)');
+
 List<({int start, int end})> _sentenceBounds(String text) {
   final out = <({int start, int end})>[];
-  const closers = r"""」』）】〉》〕〗〛"'”’»\)\]""";
   final splitter = RegExp(
-    '(?:[。！？｡؟।॥։]+[$closers]*\\s*|[.!?…]+[$closers]*(?=\\s+|\$))',
+    '(?:[$_unspacedMarks]+[$_closers]*\\s*|[$_spacedMarks]+[$_closers]*(?=\\s+|\$))',
   );
   var pos = 0;
   for (final m in splitter.allMatches(text)) {
@@ -434,11 +439,52 @@ bool _isSpacelessScript(_ScriptClass c) =>
   return (start: tokStart + winStart, end: tokStart + winEnd);
 }
 
-/// Snaps a dragged boundary [offset] cleanly to a word boundary ([isStart] -> start of word; otherwise end of word).
-int snapWordOffset(String text, int offset, {required bool isStart}) {
+/// End handles can also stop after the sentence ending of a word included in the quote.
+int snapWordOffset(String text, int offset, {required bool isStart, int fixedStart = 0}) {
   if (text.trim().isEmpty) return 0;
   final range = wordRangeAt(text, offset);
-  return isStart ? range.start : range.end;
+  if (isStart) return range.start;
+
+  // At a soft wrap the caret after the gap can also be the start of the next word.
+  var probe = offset.clamp(0, text.length);
+  while (probe > 0 && text[probe - 1].trim().isEmpty) {
+    probe--;
+  }
+  final word = probe == offset ? range : wordRangeAt(text, probe);
+  if (word.end > fixedStart && word.end <= probe) {
+    final ending = _quoteEnding.matchAsPrefix(text, word.end);
+    if (ending != null && _classifyCodePoint(text.substring(word.start, word.end).runes.first) == _ScriptClass.spaced) {
+      return ending.end;
+    }
+  }
+  return range.end;
+}
+
+/// The opposite handle stays fixed even when the dragged handle crosses it and swaps roles.
+({QuoteSpan span, bool isStart}) dragQuoteHandle(
+  QuoteSpan selection,
+  String text,
+  int block,
+  int offset, {
+  required bool isStart,
+}) {
+  final fixedBlock = isStart ? selection.endBlock : selection.startBlock;
+  final fixedOffset = isStart ? selection.endOffset : selection.startOffset;
+  int snap(bool start) => snapWordOffset(text, offset, isStart: start, fixedStart: block == fixedBlock ? fixedOffset : 0);
+
+  var snapped = snap(isStart);
+  final order = block == fixedBlock ? snapped.compareTo(fixedOffset) : block.compareTo(fixedBlock);
+  if (isStart ? order >= 0 : order <= 0) {
+    isStart = !isStart;
+    snapped = snap(isStart);
+  }
+  final span = QuoteSpan(
+    startBlock: isStart ? block : fixedBlock,
+    startOffset: isStart ? snapped : fixedOffset,
+    endBlock: isStart ? fixedBlock : block,
+    endOffset: isStart ? fixedOffset : snapped,
+  );
+  return (span: span, isStart: isStart);
 }
 
 /// Clean Markdown blockquote for Obsidian / Notion / Telegram Saved Messages (FR-8).

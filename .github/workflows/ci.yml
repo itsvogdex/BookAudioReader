@@ -27,8 +27,14 @@ jobs:
         run: bash scripts/setup-wsl.sh
       - name: Analyzer and tests
         run: bash scripts/test.sh
+      - name: Test the APK scanner
+        run: bash scripts/verify-foss-apk.sh --self-test
       - name: APK with debug signing
         run: bash scripts/build-apk.sh --debug
+      - name: Verify the debug APK
+        run: bash scripts/verify-foss-apk.sh build/app/outputs/flutter-apk/app-real-debug.apk
       # Sequentially: the second variant reuses the Gradle dependencies already built.
       - name: Fake APK with debug signing
         run: bash scripts/build-apk.sh --debug --fake
+      - name: Verify the fake debug APK
+        run: bash scripts/verify-foss-apk.sh build/app/outputs/flutter-apk/app-fake-debug.apk --allow-fake
