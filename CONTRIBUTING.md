@@ -3,6 +3,44 @@
 Thank you for looking at Book AudioReader. This page covers how to set up the project, run the checks and what a pull
 request is expected to follow. How the code is organized is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
+## Change workflow
+
+Use a branch and pull request for each separate outcome, even within a planned release. Keep fixes for the
+same requirement together. Never push directly to `main`. Neither a plan nor a merge authorizes a release.
+
+### Outside contributors
+
+For an obvious typo that preserves meaning, behavior and obligations, open a PR directly. Describe the correction
+and how you checked it, for example by reading the rendered text. For anything else, open a short issue with the
+problem, intended result, scope and checks. Wait for a maintainer to confirm you can start. Maintainers arrange
+the reviews. You need no paid tools or team access.
+
+### Maintainers
+
+Apply these steps to every change, including team and outside typos. Treat an unsolicited patch as a proposal
+until the required checks for adoption are complete.
+
+1. **Review the proposal.** Write a specification with the scope, exclusions and acceptance checks. Obtain two
+   independent external reviews of the same specification before implementation or adoption. Repeat both after
+   any specification edit, including a change of requirements during implementation.
+2. **For design changes**, after proposal review, assign a design agent to make an interactive prototype.
+   Preserve flows, fonts and controls unless the owner approves changes. Check at 320 × 640 with 130% text and
+   on a regular phone. Obtain owner approval on a phone before implementing or adopting the design.
+3. **Check the result.** Run the applicable checks below and verify every criterion on the current revision.
+   Reproduce bugs and add regression tests. Inspect rendered documents and links. For each store locale, check
+   asset dimensions, format and order, compare claims with the actual build and inspect the store preview.
+4. **Review the tested revision.** After acceptance, obtain two fresh independent external reviews of the same
+   result and evidence. Include complete affected modules, callers and tests or the actual documents or assets
+   in context. After fixes, repeat acceptance and both final reviews.
+
+At each stage use reviewers independent of the author and each other. Verify findings, combine duplicates,
+explain rejections and resolve confirmed blockers. Stop if a review or required check is missing, stale or
+incomplete. Before merging, verify the final diff, approvals and passing CI. Check CI on `main` after merging.
+
+Use authorized review channels and sanitized material. Publish only a brief summary of checks, decisions and
+gaps for the reviewed revision. Keep review reports, credentials, personal data, real books and private links
+out of public issues and PRs.
+
 ## Setup
 
 The scripts in `scripts/` are the way to run everything; they work on Linux x86_64 (this is what CI uses) and in WSL.
@@ -96,7 +134,8 @@ rules below.
 
 ## Before sending a pull request
 
-1. `bash scripts/test.sh` is green after your last edit.
+1. For code and build changes run `bash scripts/test.sh` after your last edit. For documentation or artwork
+   check the relevant links, formatting, examples and rendered output. CI must pass for every PR.
 2. `git status --porcelain` lists only files you mean to change (CI works on a clean checkout, so an untracked file
    that a test needs makes the local run prove nothing).
 3. `git diff --check` is clean.
