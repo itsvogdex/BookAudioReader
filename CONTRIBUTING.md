@@ -5,40 +5,41 @@ request is expected to follow. How the code is organized is in [docs/ARCHITECTUR
 
 ## Change workflow
 
-Use a branch and a pull request for every change. A maintainer checks the evidence before merging.
-Keep a pull request focused on one outcome. No direct changes to `main`.
+Use a branch and pull request for each separate outcome, even within a planned release. Keep fixes for the
+same requirement together. Never push directly to `main`. Neither a plan nor a merge authorizes a release.
 
-**Minor correction.** All three must stay the same: behavior, meaning and obligations. The full diff must
-make that obvious. A prose typo, a spelling correction in a comment or fixing a broken link to the same resource qualifies.
-State why in the PR, do a focused check (read the rendered text or open the link), run the normal CI and
-obtain PR review. No separate specification or external review cycle is needed for this path.
+### Outside contributors
 
-**Substantive change.** Use this path if unsure. Even a one-line price, permission, claim, license, dependency,
-test assertion, build option or code fix belongs here. New store graphics and screenshots also take this path.
-Check their dimensions, format, claims against the actual build and the store preview.
-Do not split a change into trivial patches to avoid review.
+For an obvious typo that preserves meaning, behavior and obligations, open a PR directly. Describe the correction
+and how you checked it, for example by reading the rendered text. For anything else, open a short issue with the
+problem, intended result, scope and checks. Wait for a maintainer to confirm you can start. Maintainers arrange
+the reviews. You need no paid tools or team access.
 
-1. **Specify one outcome.** Outside contributors can use a short public issue as the proposal. Ask a maintainer
-   to arrange independent review. No paid account is required. Describe the observed problem, expected result, boundaries, checks and exclusions.
-   Use a short proposal per independent change. Link related work. Fixes to the same requirement stay together.
-2. **Review before implementation.** Have an independent external reviewer assess feasibility, missing decisions
-   and acceptance tests. Resolve material findings and re-review substantive revisions before starting work.
-3. **Implement and accept.** Make the smallest change that meets the requirements. Reproduce bugs and add a
-   regression test. Run the checks below and compare the actual result with each criterion. Record failures,
-   skipped checks and any device evidence. A required check that cannot run is still open.
-4. **Review after acceptance.** A fresh independent reviewer checks the affected modules in full, relevant
-   callers and tests against the agreed behavior. For design or documentation, review the actual output in context.
-   Verify each finding on the candidate. Combine duplicates. Fix confirmed defects that affect the requirements,
-   safety, cost, privacy or release. Explain rejections. Leave speculative cases and cosmetic preferences out.
-5. **Verify the final revision.** After fixes, rerun acceptance and obtain a fresh external review of the corrected
-   result. Repeat while material issues remain. Update the current documentation. Report the reviewed revision,
-   checks, decisions, remaining risks and CI status. Merge only after required reviews and checks pass.
+### Maintainers
 
-Use a reviewer independent of the author, such as a maintainer who did not implement the change or an approved
-external review service.
-Self-review is useful but cannot substitute for independent review. If external review is unavailable, keep the
-change pending. Use only authorized channels and sanitized material. Never upload credentials, real books,
-private plans or customer data to a public issue or an unapproved reviewer.
+Apply these steps to every change, including team and outside typos. Treat an unsolicited patch as a proposal
+until the required checks for adoption are complete.
+
+1. **Review the proposal.** Write a specification with the scope, exclusions and acceptance checks. Obtain two
+   independent external reviews of the same specification before implementation or adoption. Repeat both after
+   any specification edit, including a change of requirements during implementation.
+2. **For design changes**, after proposal review, assign a design agent to make an interactive prototype.
+   Preserve flows, fonts and controls unless the owner approves changes. Check at 320 × 640 with 130% text and
+   on a regular phone. Obtain owner approval on a phone before implementing or adopting the design.
+3. **Check the result.** Run the applicable checks below and verify every criterion on the current revision.
+   Reproduce bugs and add regression tests. Inspect rendered documents and links. For each store locale, check
+   asset dimensions, format and order, compare claims with the actual build and inspect the store preview.
+4. **Review the tested revision.** After acceptance, obtain two fresh independent external reviews of the same
+   result and evidence. Include complete affected modules, callers and tests or the actual documents or assets
+   in context. After fixes, repeat acceptance and both final reviews.
+
+At each stage use reviewers independent of the author and each other. Verify findings, combine duplicates,
+explain rejections and resolve confirmed blockers. Stop if a review or required check is missing, stale or
+incomplete. Before merging, verify the final diff, approvals and passing CI. Check CI on `main` after merging.
+
+Use authorized review channels and sanitized material. Publish only a brief summary of checks, decisions and
+gaps for the reviewed revision. Keep review reports, credentials, personal data, real books and private links
+out of public issues and PRs.
 
 ## Setup
 

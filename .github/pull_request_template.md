@@ -1,15 +1,13 @@
-## Outcome and scope
+## Contributor
 
-What changed for the reader or maintainer? What stayed out of scope?
+What changes and how did you check it? Mention any checks you could not run.
+For a typo, this is enough. Otherwise include the agreed scope and public proposal if available.
 
-- [ ] Minor correction. Explain how behavior, meaning and obligations are preserved. Include the focused check.
-- [ ] Substantive change. Summarize the agreed criteria and independent review before implementation.
+## Maintainer
 
-## Verification
+Summarize decisions, checks and gaps for the current revision. Omit private links, reports and personal data.
 
-- Candidate revision, acceptance results, CI and any untested items:
-- For substantive changes, independent review after acceptance, confirmed findings and decisions:
-- After fixes, new revision, repeated checks and fresh review result:
-
-Use one path. Omit inapplicable lines. Keep evidence safe for a public repository.
-The maintainer checks this record and the latest CI results before merging.
+- [ ] Both independent proposal reviews completed, including any revisions.
+- [ ] For design changes, the owner approved the interactive prototype on a phone before implementation or adoption.
+- [ ] Acceptance checks and both fresh independent reviews passed on the final revision after any fixes.
+- [ ] Final diff, approvals and passing CI verified.
