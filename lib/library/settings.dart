@@ -142,6 +142,7 @@ class AppSettings extends ChangeNotifier {
       if (store != null) {
         try {
           await store.delete();
+          _secretWriteFailed = false;
         } catch (_) {
           throw const SecretStoreException();
         }

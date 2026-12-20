@@ -81,6 +81,15 @@ void main() {
     expect(library.settings.hasApiKey, isFalse);
   });
 
+  test('successful deletion after a failed key write allows the next flush', () async {
+    store.writeError = StateError('write failed');
+    library.settings.apiKey = 'replacement';
+    await library.settings.deleteApiKey();
+    expect(store.value, isNull);
+    expect(library.settings.apiKey, isNull);
+    await library.flush();
+  });
+
   test('deletion failure leaves the key intact and allows flush and retry', () async {
     store.deleteError = StateError('sensitive details');
     await expectLater(

@@ -156,6 +156,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     } finally {
       if (mounted) setState(() => _deletingKey = false);
     }
+    if (services.settings.hasApiKey) return;
     if (mounted) _keyController.clear();
     services.translator?.cancelAll();
     services.downloads.stop();
